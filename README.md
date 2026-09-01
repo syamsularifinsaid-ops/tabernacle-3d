@@ -4,7 +4,9 @@ An interactive, browser-based 3D explainer of the Tabernacle of Exodus 25–40, 
 
 ## Run it
 
-Open `index.html` in any modern browser (Chrome, Edge, Firefox, Safari). No server, build step, or internet connection is required: the three.js library is bundled in `vendor/`, and every texture, sound, and piece of music is generated in the browser.
+**Live site:** https://thepottershand.github.io/tabernacle-3d/
+
+Or run it locally: open `index.html` in any modern browser (Chrome, Edge, Firefox, Safari). No server, build step, or internet connection is required: the three.js library is bundled in `vendor/`, and every texture, sound, and piece of music is generated in the browser.
 
 If `vendor/three.min.js` is ever missing, the page falls back to loading the same version from a CDN.
 
