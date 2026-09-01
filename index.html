@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>The Tabernacle: A 3D Journey</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div id="app"></div>
+  <div id="labels"></div>
+  <div id="tooltip"></div>
+
+  <!-- top bar -->
+  <header id="topbar">
+    <button id="btn-sidebar" class="tb-btn icon" title="Elements">&#9776;</button>
+    <div class="title">The Tabernacle<small>A 3D Journey through Exodus 25–40</small></div>
+    <div class="spacer"></div>
+
+    <div id="tour" title="Guided tour">
+      <button id="btn-prev" class="tb-btn icon" title="Previous stop (←)">&#8249;</button>
+      <button id="btn-play" class="tb-btn icon" title="Play the guided tour (Space)">&#9654;</button>
+      <button id="btn-next" class="tb-btn icon" title="Next stop (→)">&#8250;</button>
+      <span id="tour-label">– / 17</span>
+      <div id="tour-progress"><span></span></div>
+    </div>
+
+    <button id="btn-night" class="tb-btn" title="Day / night (N)"><span class="txt">Time:</span> <span class="val">Day</span></button>
+    <button id="btn-cutaway" class="tb-btn" title="Cutaway: full tent → frame only → interior (C)"><span class="txt">View:</span> <span class="val">Full tent</span></button>
+    <button id="btn-labels" class="tb-btn on" title="Show or hide labels (L)"><span class="txt">Labels</span><span class="val">&#9673;</span></button>
+    <button id="btn-figures" class="tb-btn on" title="Show or hide the priests (for scale)"><span class="txt">People</span><span class="val">&#9673;</span></button>
+    <button id="btn-units" class="tb-btn" title="Convert cubits to metres or feet"><span class="txt">Units:</span> <span class="val">metres</span></button>
+    <button id="btn-sound" class="tb-btn icon" title="Mute / unmute (M)">&#128266;</button>
+    <input id="vol" type="range" min="0" max="1" step="0.01" value="0.55" title="Music volume">
+    <button id="btn-help" class="tb-btn icon" title="Help">?</button>
+  </header>
+
+  <!-- element list -->
+  <nav id="sidebar"><div id="sidebar-list"></div></nav>
+
+  <!-- info panel -->
+  <aside id="panel">
+    <div id="panel-head"><button id="btn-panel-close" title="Close (Esc)">&times;</button></div>
+    <div id="panel-body"></div>
+    <div id="panel-foot">
+      <button id="btn-panel-prev" class="tb-btn">&#8249; Previous</button>
+      <button id="btn-panel-next" class="tb-btn">Next &#8250;</button>
+    </div>
+  </aside>
+
+  <!-- compass -->
+  <div id="compass">
+    <svg id="compass-rose" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="46" fill="rgba(20,15,10,0.7)" stroke="#d4af37" stroke-width="1.5"/>
+      <polygon points="50,10 56,50 50,44 44,50" fill="#d4af37"/>
+      <polygon points="50,90 56,50 50,56 44,50" fill="#8a7040"/>
+      <text x="50" y="30" text-anchor="middle" font-size="14" fill="#f3ead8" font-family="Georgia, serif">N</text>
+      <text x="80" y="55" text-anchor="middle" font-size="14" fill="#d4af37" font-family="Georgia, serif" font-weight="bold">E</text>
+      <text x="50" y="84" text-anchor="middle" font-size="12" fill="#b9ab90" font-family="Georgia, serif">S</text>
+      <text x="20" y="55" text-anchor="middle" font-size="12" fill="#b9ab90" font-family="Georgia, serif">W</text>
+    </svg>
+  </div>
+
+  <!-- help -->
+  <div id="help">
+    <div class="card">
+      <button id="btn-help-close" title="Close">&times;</button>
+      <h2>How to explore</h2>
+      <table id="help-table"></table>
+      <h2 style="font-size:18px">About the reconstruction</h2>
+      <p>Every dimension that Scripture gives is modelled at true scale, with one unit equal to one cubit (about 45 cm or 18 in). Where the Bible is silent (the height of the lampstand, the size of the basin, the exact shape of the roof) the traditional reconstruction is used and the notes say so. Scripture quotations are from the English Standard Version. The "Pointing to Christ" notes follow the way the New Testament itself, especially Hebrews, reads the Tabernacle.</p>
+      <p>The layout follows Exodus: the gate on the east, the bronze altar in the eastern half of the court, the basin between altar and tent, the tent in the western half with the table to the north, the lampstand to the south, the incense altar before the veil, and the Ark centred in the Most Holy Place. The twelve tribes camped around the sanctuary, shown here as distant tents.</p>
+      <p>All music and sound are generated live in your browser; there are no recordings. Built with three.js.</p>
+    </div>
+  </div>
+
+  <!-- splash -->
+  <div id="splash">
+    <div class="card">
+      <div class="kicker">Exodus 25 – 40</div>
+      <h1>The Tabernacle</h1>
+      <div class="colours"><i style="background:#3556b0"></i><i style="background:#7a3a9a"></i><i style="background:#b3202a"></i><i style="background:#d4af37"></i></div>
+      <div class="sub">A 3D journey through the tent where God dwelt among his people</div>
+      <p class="verse">"And let them make me a sanctuary, that I may dwell in their midst. Exactly as I show you concerning the pattern of the tabernacle, and of all its furniture, so you shall make it."<b>Exodus 25:8–9</b></p>
+      <div class="buttons">
+        <button id="btn-begin">Begin the guided tour</button>
+        <button id="btn-explore" class="secondary">Explore freely</button>
+      </div>
+      <p class="note">Seventeen stops, about ten minutes. Sound on and headphones recommended. Click anything in the scene at any time.</p>
+    </div>
+  </div>
+
+  <!-- libraries (local copies, with an online fallback) -->
+  <script src="vendor/three.min.js"></script>
+  <script>if (!window.THREE) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"><\/script>');</script>
+  <script src="vendor/OrbitControls.js"></script>
+  <script>if (window.THREE && !THREE.OrbitControls) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"><\/script>');</script>
+
+  <script src="js/data.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/build.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
