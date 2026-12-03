@@ -194,3 +194,37 @@ button { font-family: inherit; }
   #tour-label { display: none; }
   .tb-btn { padding: 6px 8px; font-size: 12px; }
 }
+
+/* Korean local typography and Bible original styles */
+:root {
+  --serif: 'Batang', 'Noto Serif KR', 'Malgun Gothic', serif;
+  --sans: 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+}
+#topbar .title small, #splash .kicker, #panel-body .eyebrow { letter-spacing: 0.025em; }
+#panel-body .ref a, #splash .verse a, .bible-number { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; }
+#splash .verse { font-style: normal; white-space: normal; }
+.splash-verse-line { display: block; white-space: pre-wrap; margin: 0 0 .25em; }
+#panel-body .bible-passages { padding: 12px 10px; border: 1px solid rgba(212,175,55,.3); border-radius: 8px; margin: 14px 0; }
+.bible-passages summary { color: var(--gold); font-weight: 700; cursor: pointer; line-height: 1.5; }
+.bible-passages .bible-note { color: var(--muted); font-size: 12px; }
+.bible-passage { margin: 12px 0; border-top: 1px solid rgba(212,175,55,.2); padding-top: 8px; }
+.bible-passage h4 { margin: 4px 0 8px; color: var(--gold); font-size: 13px; }
+.bible-row { display: grid; grid-template-columns: 2em minmax(0,1fr); align-items: baseline; gap: 4px; margin: 6px 0; }
+.bible-number { text-align: right; font-size: 12px; font-family: var(--sans); }
+.bible-text { font-family: var(--serif); font-size: 15px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bible-gothic, .bible-bold_gothic, .bible-italic_gothic { font-family: var(--sans); }
+.bible-bold_gothic, .bible-bold_serif { font-weight: 700; }
+.bible-italic, .bible-italic_gothic { font-style: italic; }
+#panel-body h2 { overflow-wrap: anywhere; word-break: keep-all; }
+
+/* Supplemental tribal study: UI labels, not reconstructed standards or colors. */
+.label.camp-label { background: rgba(24,20,15,.88); border-color: rgba(212,175,55,.5); color: #f1e5c8; font-size: 12px; font-weight: 500; padding: 3px 7px; }
+.label.camp-label.camp-direction { background: rgba(56,41,22,.94); border: 1px solid #d4af37; font-weight: 700; color: #fff1cd; font-size: 13px; }
+.label.camp-label.camp-inner { border-color: rgba(213,204,178,.68); font-size: 11px; padding: 3px 5px; }
+.label.camp-label:hover, .label.camp-label.active { background: #d4af37; color: #20170b; }
+#panel-body .camp-navigation { margin: 13px 0; padding: 10px; border: 1px solid rgba(212,175,55,.3); border-radius: 8px; }
+#panel-body .camp-navigation h3 { margin: 0 0 8px; color: var(--gold); font-size: 13px; }
+.camp-nav-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.camp-nav-buttons button { background: rgba(212,175,55,.1); color: var(--text); border: 1px solid rgba(212,175,55,.4); border-radius: 5px; padding: 6px 9px; cursor: pointer; font: inherit; font-size: 12px; }
+.camp-nav-buttons button:hover, .camp-nav-buttons button:focus-visible { background: rgba(212,175,55,.28); }
+@media (max-width: 700px) { .label.camp-label { font-size: 10px; padding: 2px 5px; } .label.camp-label.camp-direction { font-size: 11px; } .label.camp-label.camp-inner { font-size: 9px; } }

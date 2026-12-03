@@ -96,9 +96,13 @@ TAB.effects = {
       if (scene.fog) scene.fog.color.copy(tmp.copy(day.fog).lerp(night.fog, n));
       world.stars.material.opacity = n * 0.95;
       const cm = world.materials.cloud;
-      cm.color.copy(tmp.copy(day.cloud).lerp(night.cloud, n));
-      cm.emissive.copy(tmp.copy(day.cloudEm).lerp(night.cloudEm, n));
-      cm.emissiveIntensity = lerp(0.25, 1.6, n);
+      cm.color.copy(day.cloud);
+      cm.emissive.copy(day.cloudEm);
+      cm.emissiveIntensity = 0.25;
+      cm.opacity = 0.85 * (1 - n);
+      for (const sphere of world.cloudSpheres) sphere.visible = n < 0.995;
+      world.firePillar.visible = n > 0.005;
+      world.firePillarMaterial.uniforms.uNight.value = n;
       renderer.toneMappingExposure = lerp(1.05, 0.9, n);
     }
 
@@ -107,6 +111,7 @@ TAB.effects = {
     function update(dt) {
       elapsed += dt;
       const t = elapsed;
+      world.firePillarMaterial.uniforms.uTime.value = t;
 
       // ease toward day/night target
       if (Math.abs(n - nTarget) > 0.0005) {
@@ -129,7 +134,7 @@ TAB.effects = {
       L.fire.intensity = 1.6 * (0.85 + 0.2 * Math.sin(t * 7.3) + 0.1 * Math.sin(t * 13.1));
       L.menorah.intensity = (1.3 + n * 0.5) * (0.92 + 0.08 * Math.sin(t * 5.1));
       L.incense.intensity = 0.5 * (0.8 + 0.2 * Math.sin(t * 3.7));
-      L.cloud.intensity = n * (3.2 + 0.6 * Math.sin(t * 2.2) + 0.3 * Math.sin(t * 5.7));
+      L.cloud.intensity = n * (11.0 + 2.1 * Math.sin(t * 3.2) + 1.3 * Math.sin(t * 7.7));
 
       // cloud drift
       for (let i = 0; i < world.cloudSpheres.length; i++) {

@@ -120,31 +120,51 @@ TAB.build = function (scene, T) {
     m.rotation.y = Math.random() * Math.PI;
   }
 
-  // the camp of Israel: four clusters of tents around the sanctuary
+
+  /* Numbers 2–3: 12 outer tribal sectors, four inner family sectors.
+     600 outer tents proportional to the census; 40 symbolic inner tents.
+     Their exact historical count, spacing and shape are not recorded.
+     +X east, +Z south. Instanced meshes: 16 draw calls instead of 320. */
   {
     const camp = group();
-    const tentGeo = new THREE.ConeGeometry(3.2, 3.2, 5);
-    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-    dirs.forEach(([dx, dz]) => {
-      for (let i = 0; i < 70; i++) {
-        const along = 125 + Math.random() * 120;
-        const across = (Math.random() - 0.5) * 140;
-        const x = dx * along + (dz ? across : 0);
-        const z = dz * along + (dx ? across : 0);
-        const t = mesh(tentGeo, M.tentDark, x, 1.6, z, camp, { cast: false, receive: false });
-        t.rotation.y = Math.random() * Math.PI;
+    const tentGeo = new THREE.ConeGeometry(3.2,3.2,5);
+    const tentMaterial = M.tentDark.clone();
+    tentMaterial.color.set(0xffffff);
+    const baseColors = [0x3b312b,0x49392d,0x534232,0x40372e,0x624a37];
+    const dummy=new THREE.Object3D();
+    const color=new THREE.Color();
+    world.camp=camp; world.campZones={};
+    world.byId['camp-overview']=camp;
+    for (const z of TAB.CAMP_ZONES) {
+      const tents=new THREE.InstancedMesh(tentGeo,tentMaterial,z.count);
+      tents.castShadow=false; tents.receiveShadow=false;
+      tents.userData.id=z.id; tents.userData.zone=z;
+      tents.name=z.id;
+      // Deterministic small variation: clear lanes without a modern grid appearance.
+      let seed=2166136261;
+      for(const ch of z.id)seed=Math.imul(seed^ch.charCodeAt(0),16777619)>>>0;
+      function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+      for(let i=0;i<z.count;i++){
+        const row=Math.floor(i/z.cols),col=i%z.cols;
+        const r=z.radial+row*z.pitch+(rand()-.5)*1.4;
+        const cross=z.across+(col-(z.cols-1)/2)*z.pitch+(rand()-.5)*1.3;
+        const x=z.dx*r+(z.dz?cross:0);
+        const y=0;
+        const zz=z.dz*r+(z.dx?cross:0);
+        const scale=.91+rand()*.16;
+        dummy.position.set(x,1.6*scale+y,zz);
+        dummy.rotation.set(0,rand()*Math.PI*2,0);
+        dummy.scale.set(scale,scale,scale);
+        dummy.updateMatrix();tents.setMatrixAt(i,dummy.matrix);
+        color.set(baseColors[Math.floor(rand()*baseColors.length)]);
+        tents.setColorAt(i,color);
       }
-    });
-    // Levites camped close around the court
-    for (let i = 0; i < 40; i++) {
-      const side = Math.floor(Math.random() * 4);
-      let x, z;
-      if (side === 0) { x = 70 + Math.random() * 25; z = (Math.random() - 0.5) * 70; }
-      else if (side === 1) { x = -70 - Math.random() * 25; z = (Math.random() - 0.5) * 70; }
-      else if (side === 2) { z = 45 + Math.random() * 20; x = (Math.random() - 0.5) * 110; }
-      else { z = -45 - Math.random() * 20; x = (Math.random() - 0.5) * 110; }
-      const t = mesh(tentGeo, M.tentDark, x, 1.6, z, camp, { cast: false, receive: false });
-      t.rotation.y = Math.random() * Math.PI;
+      tents.instanceMatrix.needsUpdate=true;
+      if(tents.instanceColor)tents.instanceColor.needsUpdate=true;
+      // r147 raycasts instanced meshes individually; they remain selectable.
+      tents.frustumCulled=false;
+      camp.add(tents);world.pick.push(tents);
+      world.byId[z.id]=tents;world.campZones[z.id]=tents;
     }
   }
 
@@ -266,6 +286,141 @@ TAB.build = function (scene, T) {
     register('boards', frames);
   }
 
+
+  /* ---------------- outer covering: guyed leather and ancient bronze stakes ----------------
+     Exodus 35:18; 38:20 establish cords and bronze pegs. Their spacing, attachment
+     positions and slight outward drape are illustrative reconstruction, not specified dimensions.
+     The inner three layers and structural frame remain unchanged.
+     All geometry is procedural, with three merged mesh draws for ties and pegs. */
+  function guyedLeather(g, mat, dy, sideDrop, backDrop) {
+    const top = 10 + dy, halfW = 5.5 + dy;
+    const rear = -30.5 - dy * 2, front = 0.5;
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+    const sideFlare = d => 1.7 * Math.pow(clamp(d / sideDrop), 1.28);
+    const backFlare = d => 1.35 * Math.pow(clamp(d / backDrop), 1.28);
+    const wave = (u, v, n) => 0.13 * Math.sin(u * Math.PI * 2 * n) * Math.sin(Math.PI * v);
+    const sidePoint = (sign, u, v) => {
+      const depth = sideDrop * v;
+      const x = THREE.MathUtils.lerp(rear - backFlare(depth), front, u);
+      const lift = 0.16 * Math.pow(v, 7) * Math.pow(Math.sin(u * Math.PI * 7), 2);
+      return new THREE.Vector3(x, top - depth + lift,
+        sign * (halfW + sideFlare(depth) + wave(u,v,7)));
+    };
+    const backPoint = (u, v) => {
+      const depth = backDrop * v;
+      const z = THREE.MathUtils.lerp(-halfW-sideFlare(depth), halfW+sideFlare(depth),u);
+      const lift = 0.10 * Math.pow(v,7) * Math.pow(Math.sin(u*Math.PI*3),2);
+      return new THREE.Vector3(rear-backFlare(depth)-wave(u,v,3),top-depth+lift,z);
+    };
+    function drape(fn, nx) {
+      const geo = new THREE.PlaneGeometry(1, 1, nx, 18);
+      const a = geo.attributes.position, uv = geo.attributes.uv;
+      for (let i=0;i<a.count;i++) {
+        const p=fn(uv.getX(i),1-uv.getY(i));
+        a.setXYZ(i,p.x,p.y,p.z);
+      }
+      a.needsUpdate=true; geo.computeVertexNormals(); geo.computeBoundingSphere();
+      mesh(geo,mat,0,0,0,g);
+    }
+    drape((u,v)=>sidePoint(1,u,v),56);
+    drape((u,v)=>sidePoint(-1,1-u,v),56);
+    drape(backPoint,24);
+
+    const tying=group(g); tying.name='Tabernacle guy ropes and bronze stakes';
+    const fiber = new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.97,metalness:0});
+    const bronze = new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.78,metalness:0.46});
+    const leatherTab = new THREE.MeshStandardMaterial({color:0x594234,roughness:0.95,metalness:0});
+    const parts={rope:[],peg:[],tab:[]};
+    const up=new THREE.Vector3(0,1,0), forward=new THREE.Vector3(0,0,1);
+    const meta=[];
+    function add(kind, geo, pos, q, color, shade) {
+      if(q)geo.applyQuaternion(q);
+      if(pos)geo.translate(pos.x,pos.y,pos.z);
+      if(color){
+        const a=geo.attributes.position, c=new Float32Array(a.count*3);
+        for(let i=0;i<a.count;i++){
+          const k=shade ? shade(i,a) : 1;
+          c[i*3]=color.r*k; c[i*3+1]=color.g*k; c[i*3+2]=color.b*k;
+        }
+        geo.setAttribute('color',new THREE.BufferAttribute(c,3));
+      }
+      parts[kind].push(geo);
+    }
+    const ropeColor=new THREE.Color(0x8d7047);
+    const pegColor=new THREE.Color(0x98633c);
+    const braid=(i)=>0.83+0.17*Math.sin(i*1.23)+0.10*Math.cos(i*0.47);
+    const hammer=(i)=>0.88+0.12*Math.sin(i*2.39);
+    function tie(start, direction, reach, seed) {
+      const outward=direction.clone().normalize();
+      const ground=new THREE.Vector3(start.x+outward.x*reach,0,start.z+outward.z*reach);
+      // A hammered, tapered bronze peg leans away from the pull; its lower part
+      // is buried, rather than floating on the surface.
+      const axis=outward.clone().multiplyScalar(0.25).add(up).normalize();
+      const pegQ=new THREE.Quaternion().setFromUnitVectors(up,axis);
+      const tip=ground.clone().addScaledVector(axis,-0.34);
+      const head=ground.clone().addScaledVector(axis,0.35);
+      const center=tip.clone().lerp(head,0.5);
+      add('peg',new THREE.CylinderGeometry(0.058,0.027,0.69,6,1),center,pegQ,pegColor,hammer);
+      add('peg',new THREE.CylinderGeometry(0.085,0.062,0.075,7,1),head,pegQ,pegColor,hammer);
+      const tiePoint=ground.clone().addScaledVector(axis,0.225);
+      const normalQ=new THREE.Quaternion().setFromUnitVectors(forward,axis);
+      add('rope',new THREE.TorusGeometry(0.078,0.023,5,10),tiePoint,normalQ,ropeColor,braid);
+      add('rope',new THREE.TorusGeometry(0.078,0.023,5,10),tiePoint.clone().addScaledVector(axis,-0.045),normalQ,ropeColor,braid);
+
+      // Small stitched-looking leather reinforcement and a dark fiber knot,
+      // with no steel hardware or modern camping fittings.
+      const faceQ=new THREE.Quaternion().setFromUnitVectors(forward,outward);
+      const attach=start.clone().addScaledVector(outward,0.045);
+      add('tab',new THREE.BoxGeometry(0.22,0.30,0.055),attach,faceQ);
+      const knot=attach.clone().addScaledVector(outward,0.045);
+      add('rope',new THREE.SphereGeometry(0.073,7,5),knot,null,ropeColor,braid);
+      const end=tiePoint.clone().addScaledVector(outward,-0.06);
+      const mid=knot.clone().lerp(end,0.5);
+      mid.y-=0.075+0.035*Math.sin(seed*1.7);
+      const curve=new THREE.CatmullRomCurve3([knot,mid,end]);
+      add('rope',new THREE.TubeGeometry(curve,14,0.037,6,false),null,null,ropeColor,braid);
+      meta.push({start:knot.toArray(),end:end.toArray(),ground:ground.toArray()});
+    }
+
+    // Two staggered courses of guy ropes on each long side, plus the rear.
+    // Both rows remain clear of the east entrance.
+    for(const sign of [-1,1]){
+      const out=new THREE.Vector3(0,0,sign);
+      for(let i=0;i<7;i++){
+        const u=(i+0.60)/7.25;
+        tie(sidePoint(sign,u,0.36+0.018*Math.sin(i*2.1)),out,7.25+0.16*Math.cos(i*1.7),i+sign);
+        tie(sidePoint(sign,u+0.027,0.79+0.024*Math.cos(i*1.8)),out,3.65+0.13*Math.sin(i*1.9),i+10+sign);
+      }
+    }
+    for(let i=0;i<3;i++){
+      const u=(i+0.62)/3.25, out=new THREE.Vector3(-1,0,0);
+      tie(backPoint(u,0.33),out,7.0,i+20);
+      tie(backPoint(u+0.045,0.74),out,3.4,i+24);
+    }
+
+    // Merge static buffers into three draw calls, not one mesh per rope/peg.
+    function finish(kind, material) {
+      const pp=[],nn=[],cc=[];
+      for(const src of parts[kind]){
+        const geo=src.index?src.toNonIndexed():src;
+        const p=geo.attributes.position.array,n=geo.attributes.normal.array;
+        for(let i=0;i<p.length;i++){pp.push(p[i]);nn.push(n[i]);}
+        if(geo.attributes.color)for(const c of geo.attributes.color.array)cc.push(c);
+        if(geo!==src)geo.dispose();src.dispose();
+      }
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));
+      geo.setAttribute('normal',new THREE.Float32BufferAttribute(nn,3));
+      if(cc.length)geo.setAttribute('color',new THREE.Float32BufferAttribute(cc,3));
+      geo.computeBoundingSphere();
+      const m=mesh(geo,material,0,0,0,tying,{cast:false,receive:true});
+      m.name=kind;
+    }
+    finish('rope',fiber);finish('peg',bronze);finish('tab',leatherTab);
+    tying.userData.ties=meta;
+    world.tentGuying=tying;
+  }
+
   /* ---------------- four coverings ---------------- */
   function covering(mat, dy, sideDrop, backDrop, frontFlap) {
     const g = group();
@@ -273,12 +428,16 @@ TAB.build = function (scene, T) {
     const halfW = 5.5 + dy;
     const roof = mesh(new THREE.PlaneGeometry(31 + dy * 2, halfW * 2), mat, -15 - dy, y, 0, g);
     roof.rotation.x = -Math.PI / 2;
-    const sideGeo = new THREE.PlaneGeometry(31 + dy * 2, sideDrop);
-    const s1 = mesh(sideGeo, mat, -15 - dy, y - sideDrop / 2, halfW, g);
-    const s2 = mesh(sideGeo, mat, -15 - dy, y - sideDrop / 2, -halfW, g);
-    s2.rotation.y = Math.PI;
-    const back = mesh(new THREE.PlaneGeometry(halfW * 2, backDrop), mat, -30.5 - dy * 2, y - backDrop / 2, 0, g);
-    back.rotation.y = -Math.PI / 2;
+    if (mat === M.leatherCover) {
+      guyedLeather(g, mat, dy, sideDrop, backDrop);
+    } else {
+      const sideGeo = new THREE.PlaneGeometry(31 + dy * 2, sideDrop);
+      mesh(sideGeo, mat, -15 - dy, y - sideDrop / 2, halfW, g);
+      const s2 = mesh(sideGeo, mat, -15 - dy, y - sideDrop / 2, -halfW, g);
+      s2.rotation.y = Math.PI;
+      const back = mesh(new THREE.PlaneGeometry(halfW * 2, backDrop), mat, -30.5 - dy * 2, y - backDrop / 2, 0, g);
+      back.rotation.y = -Math.PI / 2;
+    }
     if (frontFlap) {
       const f = mesh(new THREE.PlaneGeometry(halfW * 2, frontFlap), mat, 0.5 + dy, y - frontFlap / 2, 0, g);
       f.rotation.y = Math.PI / 2;
@@ -636,6 +795,56 @@ TAB.build = function (scene, T) {
       g.add(s);
       world.cloudSpheres.push(s);
     }
+
+    // Night-time fire pillar: animated fire silhouette on three crossed planes.
+    // The fire is a separate object; the daylight cloud remains unchanged.
+    const firePillar = new THREE.Group();
+    firePillar.position.set(-25, 26.5, 0);
+    firePillar.visible = false;
+    g.add(firePillar);
+    const flameMaterial = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uNight: { value: 0 } },
+      vertexShader: "varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
+      fragmentShader: [
+        "varying vec2 vUv; uniform float uTime; uniform float uNight;",
+        "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
+        "float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}",
+        "void main(){",
+        "float y=vUv.y; float x=vUv.x*2.0-1.0; float t=uTime;",
+        "float flow=noise(vec2(x*4.6,y*7.5-t*3.3));",
+        "float fine=noise(vec2(x*11.0+flow*2.0,y*18.0-t*5.4));",
+        "float detail=noise(vec2(x*24.0,y*36.0-t*7.5));",
+        "float sway=0.13*sin(y*8.0-t*3.4)+0.11*sin(y*18.0-t*4.7);",
+        "float width=(0.87*pow(max(0.0,1.0-y),0.43)+0.05)*(0.76+0.42*flow);",
+        "float edge=abs(x-sway)+0.27*(fine-0.45)+0.09*(detail-0.5);",
+        "float envelope=1.0-smoothstep(width*0.60,width,edge);",
+        "float tongueX=(x-sway)*9.0+flow*3.0;",
+        "float tongueHeight=0.62+0.37*noise(vec2(tongueX,t*1.65));",
+        "float tip=1.0-smoothstep(tongueHeight,min(1.02,tongueHeight+0.13),y);",
+        "float streak=0.53+0.47*smoothstep(0.20,0.76,flow*0.65+fine*0.35);",
+        "float base=smoothstep(0.0,0.045,y);",
+        "float flame=envelope*tip*base*streak;",
+        "float glow=(1.0-smoothstep(width*0.55,width*1.24,edge))*tip*base*0.19;",
+        "float a=clamp((flame+glow)*uNight,0.0,1.0);",
+        "float heat=clamp((1.0-edge/max(width,0.001))*0.82+flow*0.44+fine*0.11-y*0.34,0.0,1.0);",
+        "vec3 col=mix(vec3(1.0,0.055,0.004),vec3(1.0,0.45,0.018),smoothstep(0.02,0.45,heat));",
+        "col=mix(col,vec3(1.0,0.91,0.25),smoothstep(0.35,0.79,heat));",
+        "col=mix(col,vec3(1.0,1.0,0.84),smoothstep(0.72,0.98,heat));",
+        "if(a<0.012)discard; gl_FragColor=vec4(col,a);",
+        "}"
+      ].join("\n"),
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false
+    });
+    const flameGeo = new THREE.PlaneGeometry(19, 35);
+    for (let i = 0; i < 3; i++) {
+      const flame = new THREE.Mesh(flameGeo, flameMaterial);
+      flame.rotation.y = i * Math.PI / 3;
+      flame.castShadow = false;
+      flame.receiveShadow = false;
+      firePillar.add(flame);
+    }
+    world.firePillar = firePillar;
+    world.firePillarMaterial = flameMaterial;
     const light = new THREE.PointLight(0xffa040, 0, 90, 2);
     light.position.set(-25, 16, 0);
     g.add(light);

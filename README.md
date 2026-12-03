@@ -1,3 +1,19 @@
+# 성막 3D · Korean edition
+
+포항은혜침례교회에서 연구 및 교육을 위해 한글화하고 개선한 3D 성막 관람 프로젝트입니다.
+
+- 원본 / Upstream: https://github.com/ThePottersHand/tabernacle-3d
+- 원본 제작자: ThePottersHand
+- Original project: The Tabernacle: A 3D Journey
+- 한국어 인터페이스, 17단계 안내 관람, 열두 지파 진영 탐색, 성막 모형 개선, 구름기둥·불기둥 표현, 장절 연결.
+- 실행: index.html을 최신 브라우저에서 열거나 로컬 HTTP 서버에서 실행합니다.
+- 마제스티 성경 본문 전문 데이터는 이 공개 포크에 포함하지 않습니다. 관련 장절은 https://phgbc.kr/study/ 에 연결합니다.
+- 원본 프로젝트에 별도 라이선스 파일이 확인되지 않았습니다. 이 포크는 GitHub의 포크 기능으로 유지하며, 별도 라이선스나 GitHub 외부 재배포 권한을 부여하지 않습니다.
+- 성경에 명시되지 않은 모형의 세부 사항은 복원상의 추정입니다.
+
+## Upstream README
+
+
 # The Tabernacle: A 3D Journey
 
 An interactive, browser-based 3D explainer of the Tabernacle of Exodus 25–40, written for biblically curious Christians.

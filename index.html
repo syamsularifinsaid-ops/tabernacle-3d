@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <title>The Tabernacle: A 3D Journey</title>
+  <title>성막 — 출애굽기 3D 성경 연구</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -14,26 +14,26 @@
 
   <!-- top bar -->
   <header id="topbar">
-    <button id="btn-sidebar" class="tb-btn icon" title="Elements">&#9776;</button>
-    <div class="title">The Tabernacle<small>A 3D Journey through Exodus 25–40</small></div>
+    <button id="btn-sidebar" class="tb-btn icon" title="성막 구성 요소">&#9776;</button>
+    <div class="title">성막<small>출애굽기 25–40장 3D 관람</small></div>
     <div class="spacer"></div>
 
-    <div id="tour" title="Guided tour">
-      <button id="btn-prev" class="tb-btn icon" title="Previous stop (←)">&#8249;</button>
-      <button id="btn-play" class="tb-btn icon" title="Play the guided tour (Space)">&#9654;</button>
-      <button id="btn-next" class="tb-btn icon" title="Next stop (→)">&#8250;</button>
+    <div id="tour" title="안내 관람">
+      <button id="btn-prev" class="tb-btn icon" title="이전 단계 (←)">&#8249;</button>
+      <button id="btn-play" class="tb-btn icon" title="안내 관람 재생 (스페이스바)">&#9654;</button>
+      <button id="btn-next" class="tb-btn icon" title="다음 단계 (→)">&#8250;</button>
       <span id="tour-label">– / 17</span>
       <div id="tour-progress"><span></span></div>
     </div>
 
-    <button id="btn-night" class="tb-btn" title="Day / night (N)"><span class="txt">Time:</span> <span class="val">Day</span></button>
-    <button id="btn-cutaway" class="tb-btn" title="Cutaway: full tent → frame only → interior (C)"><span class="txt">View:</span> <span class="val">Full tent</span></button>
-    <button id="btn-labels" class="tb-btn on" title="Show or hide labels (L)"><span class="txt">Labels</span><span class="val">&#9673;</span></button>
-    <button id="btn-figures" class="tb-btn on" title="Show or hide the priests (for scale)"><span class="txt">People</span><span class="val">&#9673;</span></button>
-    <button id="btn-units" class="tb-btn" title="Convert cubits to metres or feet"><span class="txt">Units:</span> <span class="val">metres</span></button>
-    <button id="btn-sound" class="tb-btn icon" title="Mute / unmute (M)">&#128266;</button>
-    <input id="vol" type="range" min="0" max="1" step="0.01" value="0.55" title="Music volume">
-    <button id="btn-help" class="tb-btn icon" title="Help">?</button>
+    <button id="btn-night" class="tb-btn" title="낮 / 밤 전환 (N)"><span class="txt">시간:</span> <span class="val">낮</span></button>
+    <button id="btn-cutaway" class="tb-btn" title="전체 성막 → 골격만 → 내부 보기 (C)"><span class="txt">보기:</span> <span class="val">전체 성막</span></button>
+    <button id="btn-labels" class="tb-btn on" title="기구 이름 표시 / 숨기기 (L)"><span class="txt">이름</span><span class="val">&#9673;</span></button>
+    <button id="btn-figures" class="tb-btn on" title="제사장 모형 표시 / 숨기기 (크기 비교)"><span class="txt">인물</span><span class="val">&#9673;</span></button>
+    <button id="btn-units" class="tb-btn" title="큐빗을 미터 또는 피트로 환산"><span class="txt">단위:</span> <span class="val">미터</span></button>
+    <button id="btn-sound" class="tb-btn icon" title="소리 켜기 / 끄기 (M)">&#128266;</button>
+    <input id="vol" type="range" min="0" max="1" step="0.01" value="0.55" title="음악 음량">
+    <button id="btn-help" class="tb-btn icon" title="도움말">?</button>
   </header>
 
   <!-- element list -->
@@ -41,11 +41,11 @@
 
   <!-- info panel -->
   <aside id="panel">
-    <div id="panel-head"><button id="btn-panel-close" title="Close (Esc)">&times;</button></div>
+    <div id="panel-head"><button id="btn-panel-close" title="닫기 (Esc)">&times;</button></div>
     <div id="panel-body"></div>
     <div id="panel-foot">
-      <button id="btn-panel-prev" class="tb-btn">&#8249; Previous</button>
-      <button id="btn-panel-next" class="tb-btn">Next &#8250;</button>
+      <button id="btn-panel-prev" class="tb-btn">&#8249; 이전</button>
+      <button id="btn-panel-next" class="tb-btn">다음 &#8250;</button>
     </div>
   </aside>
 
@@ -55,39 +55,39 @@
       <circle cx="50" cy="50" r="46" fill="rgba(20,15,10,0.7)" stroke="#d4af37" stroke-width="1.5"/>
       <polygon points="50,10 56,50 50,44 44,50" fill="#d4af37"/>
       <polygon points="50,90 56,50 50,56 44,50" fill="#8a7040"/>
-      <text x="50" y="30" text-anchor="middle" font-size="14" fill="#f3ead8" font-family="Georgia, serif">N</text>
-      <text x="80" y="55" text-anchor="middle" font-size="14" fill="#d4af37" font-family="Georgia, serif" font-weight="bold">E</text>
-      <text x="50" y="84" text-anchor="middle" font-size="12" fill="#b9ab90" font-family="Georgia, serif">S</text>
-      <text x="20" y="55" text-anchor="middle" font-size="12" fill="#b9ab90" font-family="Georgia, serif">W</text>
+      <text x="50" y="30" text-anchor="middle" font-size="14" fill="#f3ead8" font-family="Malgun Gothic, sans-serif">북</text>
+      <text x="80" y="55" text-anchor="middle" font-size="14" fill="#d4af37" font-family="Malgun Gothic, sans-serif" font-weight="bold">동</text>
+      <text x="50" y="84" text-anchor="middle" font-size="12" fill="#b9ab90" font-family="Malgun Gothic, sans-serif">남</text>
+      <text x="20" y="55" text-anchor="middle" font-size="12" fill="#b9ab90" font-family="Malgun Gothic, sans-serif">서</text>
     </svg>
   </div>
 
   <!-- help -->
   <div id="help">
     <div class="card">
-      <button id="btn-help-close" title="Close">&times;</button>
-      <h2>How to explore</h2>
+      <button id="btn-help-close" title="닫기">&times;</button>
+      <h2>관람 방법</h2>
       <table id="help-table"></table>
-      <h2 style="font-size:18px">About the reconstruction</h2>
-      <p>Every dimension that Scripture gives is modelled at true scale, with one unit equal to one cubit (about 45 cm or 18 in). Where the Bible is silent (the height of the lampstand, the size of the basin, the exact shape of the roof) the traditional reconstruction is used and the notes say so. Scripture quotations are from the English Standard Version. The "Pointing to Christ" notes follow the way the New Testament itself, especially Hebrews, reads the Tabernacle.</p>
-      <p>The layout follows Exodus: the gate on the east, the bronze altar in the eastern half of the court, the basin between altar and tent, the tent in the western half with the table to the north, the lampstand to the south, the incense altar before the veil, and the Ark centred in the Most Holy Place. The twelve tribes camped around the sanctuary, shown here as distant tents.</p>
-      <p>All music and sound are generated live in your browser; there are no recordings. Built with three.js.</p>
+      <h2 style="font-size:18px">성막 복원 안내</h2>
+      <p>성경에 기록된 치수를 기준으로 모델을 제작했습니다. 모델의 한 단위는 1큐빗(약 45센티미터 또는 18인치)입니다. 등잔대 높이, 물두멍 크기, 지붕 모양 등 성경에 명시되지 않은 부분은 복원상의 추정입니다. 성경 장절은 마제스티 성경 읽기 페이지에 연결합니다. 그리스도와 관련된 연구는 히브리서 등 신약 성경을 참고하며, 원본 제작자의 해석과 성경의 직접 기록을 구별합니다.</p>
+      <p>출애굽기의 기록에 따라 동쪽에 뜰의 문, 뜰 동쪽에 놋 제단, 제단과 성막 사이에 물두멍을 배치했습니다. 서쪽에는 성막 본체를 두고 성소 북쪽에 보여 주는 빵을 놓는 상, 남쪽에 등잔대, 휘장 앞에 향을 피울 제단, 지성소에 언약궤를 배치했습니다. 주변의 천막들은 이스라엘 열두 지파의 진영을 나타냅니다.</p>
+      <p>모든 음악과 소리는 브라우저에서 생성되며 별도의 녹음 파일이 필요하지 않습니다. Three.js를 사용하여 제작했습니다.</p>
     </div>
   </div>
 
   <!-- splash -->
   <div id="splash">
     <div class="card">
-      <div class="kicker">Exodus 25 – 40</div>
-      <h1>The Tabernacle</h1>
+      <div class="kicker">출애굽기 25–40장</div>
+      <h1>성막</h1>
       <div class="colours"><i style="background:#3556b0"></i><i style="background:#7a3a9a"></i><i style="background:#b3202a"></i><i style="background:#d4af37"></i></div>
-      <div class="sub">A 3D journey through the tent where God dwelt among his people</div>
-      <p class="verse">"And let them make me a sanctuary, that I may dwell in their midst. Exactly as I show you concerning the pattern of the tabernacle, and of all its furniture, so you shall make it."<b>Exodus 25:8–9</b></p>
+      <div class="sub">하나님께서 자신의 백성 가운데 거하신 성막을 3D로 관람합니다</div>
+      <p class="verse"><b><a href="https://phgbc.kr/study/?source=majesty&amp;book=2&amp;chapter=25&amp;verse=8" target="_blank" rel="noopener noreferrer">출애굽기 25:8–9 · 마제스티 성경</a></b></p>
       <div class="buttons">
-        <button id="btn-begin">Begin the guided tour</button>
-        <button id="btn-explore" class="secondary">Explore freely</button>
+        <button id="btn-begin">안내 관람 시작</button>
+        <button id="btn-explore" class="secondary">자유 관람</button>
       </div>
-      <p class="note">Seventeen stops, about ten minutes. Sound on and headphones recommended. Click anything in the scene at any time.</p>
+      <p class="note">17단계, 약 10분. 소리와 함께 관람할 수 있습니다. 화면의 기구를 선택하면 설명을 볼 수 있습니다.</p>
     </div>
   </div>
 

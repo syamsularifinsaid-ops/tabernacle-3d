@@ -5,9 +5,9 @@
   const A = TAB.audio;
 
   const SHORT = {
-    court: 'Courtyard', gate: 'Gate', altar: 'Bronze Altar', laver: 'Bronze Basin', priests: 'Priests',
-    tent: 'The Tent', boards: 'Frames', screen: 'Door', table: 'Table of Bread', menorah: 'Lampstand',
-    incense: 'Incense Altar', veil: 'Veil', ark: 'Ark of the Covenant', cloud: 'Cloud of Glory'
+    court: '성막의 뜰', gate: '뜰의 문', altar: '놋 제단', laver: '놋 물두멍', priests: '제사장들',
+    tent: '성막', boards: '널빤지', screen: '장막 문', table: '보여 주는 빵을 놓는 상', menorah: '금 등잔대',
+    incense: '향 제단', veil: '휘장', ark: '언약궤', cloud: '구름기둥'
   };
 
   const state = {
@@ -103,7 +103,7 @@
     else camera.setViewOffset(W, H, x, y, W, H);
   }
 
-  const CUTAWAY_NAMES = ['Full tent', 'Frame only', 'Interior'];
+  const CUTAWAY_NAMES = ['전체 성막', '골격만', '내부 보기'];
   function setCutaway(level, instant) {
     state.cutaway = level;
     const dur = instant ? 0 : 1.0;
@@ -122,14 +122,14 @@
     clearPeel();
     setCutaway(0);
     const seq = [
-      ['leather', 'Removing layer 4: the outer hide (tachash skins)'],
-      ['ram', 'Removing layer 3: ram skins dyed red'],
-      ['goat', 'Removing layer 2: the goat-hair tent'],
-      ['linen', 'Removing layer 1: the embroidered linen with cherubim']
+      ['leather', '넷째 겹 제거: 오소리 가죽'],
+      ['ram', '셋째 겹 제거: 붉게 물들인 숫양 가죽'],
+      ['goat', '둘째 겹 제거: 염소 털 앙장'],
+      ['linen', '첫째 겹 제거: 그룹들을 수놓은 아마 실 앙장']
     ];
     const status = document.createElement('div');
     status.id = 'peel-status';
-    status.textContent = 'Watch the tent: the four coverings will peel away one by one…';
+    status.textContent = '성막을 보십시오. 네 겹의 덮개가 차례대로 제거됩니다…';
     $('#panel-body').prepend(status);
     seq.forEach(([key, text], i) => {
       state.peelTimers.push(setTimeout(() => {
@@ -139,7 +139,7 @@
       }, 2500 + i * 2600));
     });
     state.peelTimers.push(setTimeout(() => {
-      status.textContent = 'All four coverings removed. The gold frames stand in their silver bases. Use the cutaway button to restore them.';
+      status.textContent = '네 겹의 덮개가 모두 제거되었습니다. 은 밑받침 위에 금을 입힌 널빤지들이 서 있습니다. 보기 버튼으로 덮개를 복원할 수 있습니다.';
       state.cutaway = 1;
       $('#btn-cutaway .val').textContent = CUTAWAY_NAMES[1];
     }, 2500 + seq.length * 2600));
@@ -173,9 +173,9 @@
     if (d.text) return d.text;
     const c = d.c;
     const conv = state.metric
-      ? c.map(v => +(v * TAB.CUBIT_M).toFixed(v * TAB.CUBIT_M >= 10 ? 0 : 1)).join(' × ') + ' m'
-      : c.map(v => +(v * TAB.CUBIT_FT).toFixed(v * TAB.CUBIT_FT >= 10 ? 0 : 1)).join(' × ') + ' ft';
-    return `${c.join(' × ')} cubit${c.length === 1 && c[0] === 1 ? '' : 's'} <span class="conv">(${conv})</span>`;
+      ? c.map(v => +(v * TAB.CUBIT_M).toFixed(v * TAB.CUBIT_M >= 10 ? 0 : 1)).join(' × ') + ' 미터'
+      : c.map(v => +(v * TAB.CUBIT_FT).toFixed(v * TAB.CUBIT_FT >= 10 ? 0 : 1)).join(' × ') + ' 피트';
+    return `${c.join(' × ')} 큐빗 <span class="conv">(${conv})</span>`;
   }
 
   function renderPanel(id) {
@@ -183,10 +183,10 @@
     const idx = TAB.TOUR.indexOf(id);
     const body = $('#panel-body');
     let html = '';
-    html += `<div class="eyebrow">${idx >= 0 ? `Stop ${idx + 1} of ${TAB.TOUR.length}` : ''}</div>`;
+    html += `<div class="eyebrow">${idx >= 0 ? `전체 ${TAB.TOUR.length}단계 중 ${idx + 1}단계` : ''}</div>`;
     html += `<h2>${d.name}</h2>`;
     if (d.hebrew) html += `<div class="hebrew">${d.hebrew}</div>`;
-    html += `<div class="ref">${d.ref}</div>`;
+    html += `<div class="ref">${d.refHtml}</div>`;
     html += `<p class="summary">${d.summary}</p>`;
     d.details.forEach(p => { html += `<p>${p}</p>`; });
     if (d.dims && d.dims.length) {
@@ -194,10 +194,22 @@
       d.dims.forEach(x => { html += `<tr><th>${x.label}</th><td>${fmtDims(x)}</td></tr>`; });
       html += '</table>';
     }
-    if (d.materials) html += `<div class="materials"><span>Materials</span> ${d.materials}</div>`;
-    if (d.christ) html += `<div class="christ"><h3>${id === 'veil-torn' ? 'Where to next' : 'Pointing to Christ'}</h3><p>${d.christ}</p></div>`;
-    if (d.fact) html += `<div class="fact"><h3>Did you know?</h3><p>${d.fact}</p></div>`;
+    if (d.materials) html += `<div class="materials"><span>재료</span> ${d.materials}</div>`;
+    if (d.christ) html += `<div class="christ"><h3>${id === 'veil-torn' ? '다음 관람' : '그리스도와 관련된 연구'}</h3><p>${d.christ}</p></div>`;
+    if (d.fact) html += `<div class="fact"><h3>참고 사항</h3><p>${d.fact}</p></div>`;
+    if (d.campNav && d.campNav.length) {
+      html += '<div class="camp-navigation"><h3>진영 탐색</h3><div class="camp-nav-buttons">';
+      d.campNav.forEach(k => {
+        const item=TAB.ELEMENTS[k];
+        html += '<button type="button" data-camp-id="'+k+'">'+(item.campShort||item.name)+'</button>';
+      });
+      html += '</div></div>';
+    }
+    html += d.versesHtml;
     body.innerHTML = html;
+    body.querySelectorAll('[data-camp-id]').forEach(button=>{
+      button.addEventListener('click',()=>select(button.dataset.campId));
+    });
     body.scrollTop = 0;
     $('#panel').classList.add('open');
     updateViewOffset();
@@ -222,6 +234,10 @@
     if (!opts.keepPlaying) { state.playing = false; updatePlayButton(); }
 
     setCutaway(d.cutaway);
+    if (scene.fog) {
+      scene.fog.near=d.campKind ? 950 : 380;
+      scene.fog.far=d.campKind ? 1700 : 1100;
+    }
     const dist = camera.position.distanceTo(new THREE.Vector3(d.camera.pos[0], d.camera.pos[1], d.camera.pos[2]));
     const dur = opts.dur || Math.min(4.2, Math.max(1.6, 1.1 + dist / 55));
     if (dist > 6) A.cue('whoosh');
@@ -244,7 +260,7 @@
   }
   function updatePlayButton() {
     $('#btn-play').innerHTML = state.playing ? '&#10074;&#10074;' : '&#9654;';
-    $('#btn-play').title = state.playing ? 'Pause the guided tour (Space)' : 'Play the guided tour (Space)';
+    $('#btn-play').title = state.playing ? '안내 관람 일시정지 (스페이스바)' : '안내 관람 재생 (스페이스바)';
     $('#tour').classList.toggle('playing', state.playing);
   }
   function setProgress(seconds, to) {
@@ -292,13 +308,15 @@
     const layer = $('#labels');
     for (const id in TAB.ELEMENTS) {
       const d = TAB.ELEMENTS[id];
-      if (!d.label || !SHORT[id]) continue;
+      if (!d.label || !(SHORT[id]||d.campShort)) continue;
       const el = document.createElement('div');
-      el.className = 'label';
-      el.textContent = SHORT[id];
+      el.className = 'label'+(d.campKind?' camp-label camp-'+d.campKind:'');
+      el.dataset.labelId=id;
+      el.textContent = SHORT[id]||d.campShort;
+      if(d.campKind)el.title=d.name;
       el.addEventListener('click', (e) => { e.stopPropagation(); A.cue('click'); select(id); });
       layer.appendChild(el);
-      labels.push({ id, el, pos: new THREE.Vector3(d.label[0], d.label[1], d.label[2]), need: d.cutaway });
+      labels.push({ id, el, pos: new THREE.Vector3(d.label[0], d.label[1], d.label[2]), need: d.cutaway, campKind:d.campKind, campDir:d.campDir });
     }
   }
   const v3 = new THREE.Vector3();
@@ -309,17 +327,26 @@
       const l = labels[i];
       let show = state.labels && state.cutaway >= l.need;
       if (l.id === 'priests' && !state.figures) show = false;
+      const selected=TAB.ELEMENTS[state.selected];
+      const inCamp=selected && selected.campKind;
+      if(l.campKind){
+        // Wide study view shows all four directions and distinct tribal zones.
+        // A directional/tribal close-up shows only labels for its own direction.
+        show=state.labels && state.cutaway===0 && !!(inCamp || camDist>=150);
+        if(inCamp && selected.campDir && selected.campDir!==l.campDir)show=false;
+        if(!inCamp && camDist<290 && l.campKind==='direction')show=false;
+      }else if(inCamp && camDist>135)show=false;
       // the Ark is hidden behind the veil unless the camera is inside the Most Holy Place or the veil is torn
       if (l.id === 'ark' && camera.position.x > -19.8 && !state.tearActive) show = false;
       if (show) {
         v3.copy(l.pos).project(camera);
-        if (v3.z > 1 || v3.x < -1.1 || v3.x > 1.1 || v3.y < -1.1 || v3.y > 1.1) show = false;
+        if (v3.z > 1 || v3.z < -1 || v3.x < -1.1 || v3.x > 1.1 || v3.y < -1.1 || v3.y > 1.1) show = false;
         else {
           const dist = camera.position.distanceTo(l.pos);
-          if (dist > 260) show = false;
+          if (dist > (l.campKind ? 1100 : 260)) show = false;
           else {
             l.el.style.transform = `translate(-50%,-100%) translate(${(v3.x * 0.5 + 0.5) * w}px, ${(-v3.y * 0.5 + 0.5) * h}px)`;
-            l.el.style.opacity = Math.min(1, Math.max(0.35, 1.3 - dist / 200)) * (camDist < 9 && l.id !== state.selected ? 0.5 : 1);
+            l.el.style.opacity = l.campKind ? 1 : Math.min(1, Math.max(0.35, 1.3 - dist / 200)) * (camDist < 9 && l.id !== state.selected ? 0.5 : 1);
           }
         }
       }
@@ -360,7 +387,7 @@
         const b = document.createElement('button');
         b.dataset.id = id;
         const n = TAB.TOUR.indexOf(id) + 1;
-        b.innerHTML = `<span class="num">${n}</span><span>${d.name}</span>`;
+        b.innerHTML = `<span class="num">${n || "·"}</span><span>${d.name}</span>`;
         b.addEventListener('click', () => { A.cue('click'); select(id); if (window.innerWidth < 900) $('#sidebar').classList.remove('open'); });
         sec.appendChild(b);
       });
@@ -376,7 +403,18 @@
   function setNight(on) {
     fx.setNight(on);
     $('#btn-night').classList.toggle('on', on);
-    $('#btn-night .val').textContent = on ? 'Night' : 'Day';
+    $('#btn-night .val').textContent = on ? '밤' : '낮';
+    const pillarName = on ? '불기둥' : '구름기둥';
+    SHORT.cloud = pillarName;
+    TAB.ELEMENTS.cloud.name = pillarName;
+    const sidebarName = $('#sidebar button[data-id="cloud"] span:last-child');
+    if (sidebarName) sidebarName.textContent = pillarName;
+    labels.filter(l => l.id === 'cloud').forEach(l => { l.el.textContent = pillarName; });
+    if (state.selected === 'cloud') {
+      const panelTitle = $('#panel-body h2');
+      if (panelTitle) panelTitle.textContent = pillarName;
+    }
+    if (state.hover === 'cloud') $('#tooltip').textContent = pillarName;
     A.cue('click');
   }
 
@@ -398,7 +436,7 @@
       $('#btn-figures').classList.toggle('on', state.figures); A.cue('click');
     });
     $('#btn-units').addEventListener('click', () => {
-      state.metric = !state.metric; $('#btn-units .val').textContent = state.metric ? 'metres' : 'feet'; A.cue('click');
+      state.metric = !state.metric; $('#btn-units .val').textContent = state.metric ? '미터' : '피트'; A.cue('click');
       if (state.selected) renderPanel(state.selected);
     });
     $('#btn-sound').addEventListener('click', () => {
@@ -501,7 +539,7 @@
   /* =============================== init =============================== */
   function init() {
     if (!window.THREE || !THREE.OrbitControls) {
-      $('#splash .card').innerHTML = '<h1>Could not load the 3D library</h1><p>The file <code>vendor/three.min.js</code> is missing and no internet connection was available to fetch it.</p>';
+      $('#splash .card').innerHTML = '<h1>3D 라이브러리를 불러올 수 없습니다</h1><p>vendor/three.min.js 파일이 없으며 인터넷 연결로도 가져오지 못했습니다.</p>';
       return;
     }
     T = TAB.textures;
@@ -527,7 +565,7 @@
     controls.dampingFactor = 0.08;
     controls.maxPolarAngle = Math.PI / 2 - 0.02;
     controls.minDistance = 2.5;
-    controls.maxDistance = 360;
+    controls.maxDistance = 900;
     controls.target.set(0, 2, 0);
     controls.enableKeys = false;
 
@@ -570,6 +608,7 @@
       }
       updateTweens(dt);
       controls.update();
+      camera.updateMatrixWorld(); // project labels using this frame's camera
       fx.update(dt);
       updateLabels();
       updateHover();
